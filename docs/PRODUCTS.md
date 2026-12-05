@@ -10,6 +10,7 @@ If a project is not in this list, ask the user before adding licences or the upd
 | Domainator | Software (.NET, Windows server) | **Yes, modular** | `domainator` | `ca` (certificates), `dns`, `gpo` (Group Policy), `aduc` (Users & Computers). Later: `wsus` and other Microsoft services. Devices (vCenter, TrueNAS, Windows servers, CAs: certificate targets) belong to `ca`. Events, jobs and settings are shared: each entry belongs to the base or to one module and is shown, run or allowed only when that module is active. | Domainator-Releases | 5069 |
 | Shadow-GameNet | Management app of the user's own game-net | No (user's own; may change later) | — | — | — | 8001 |
 | ShadowGN-WebSite | Public website | No | — | — | — | 8003 |
+| License-Manager | Publisher's own tool (.NET WinForms exe on the USB stick) | No (it makes the licences) | — | — | Releases of its own private repository | — |
 | Raja-Lightning | Online shop (Docker, updates itself from GitHub) | No | — | — | — | — |
 
 ## What "licensed product" means for a chat working on it
