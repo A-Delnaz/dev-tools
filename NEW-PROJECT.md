@@ -23,7 +23,7 @@ Read this when a new project starts, or when an existing project is moved to thi
 ## 3. dev.json rules
 
 - `port`: a port that no other project of the user has. Known ports:
-  Network-Status 8000 (repository renamed from CCTV-Status), Shadow-GameNet 8001, Security-Reports 8002, ShadowGN-WebSite 8003, Domainator 5069, Gozar 8004.
+  Network-Status 8000 (repository renamed from CCTV-Status), Shadow-GameNet 8001, Rokhdad 8002, ShadowGN-WebSite 8003, Domainator 5069, Gozar 8004.
   New projects: 8005 and up (and add them to this list).
 - `setup_commands` must be safe to run again; `seed_commands` only create default data.
 - Extra project scripts (build, release) go into `tools`, not into a new launcher.

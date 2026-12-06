@@ -86,7 +86,7 @@ class LicenceTests(unittest.TestCase):
     def test_other_product_and_rules(self):
         data = adlic.make_license(self.body(), self.signing, self.secret)
         with self.assertRaisesRegex(adlic.LicenceError, "is for"):
-            adlic.read_license(data, self.secret, self.public, self.code, product="security-reports")
+            adlic.read_license(data, self.secret, self.public, self.code, product="rokhdad")
         with self.assertRaises(adlic.LicenceError):
             self.body(kind="trial")                       # trial needs an end date
         with self.assertRaises(adlic.LicenceError):

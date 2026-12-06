@@ -33,7 +33,7 @@ class AdupTests(unittest.TestCase):
 
     def pack(self, payload, name="p.adup", version="1.0.9"):
         out = self.dir / name
-        adup.pack(payload, out, {"product": "security-reports", "product_name": "Security Reports",
+        adup.pack(payload, out, {"product": "rokhdad", "product_name": "Rokhdad",
                                  "version": version, "released_at": "2026-11-18T12:00:00Z",
                                  "releases": [{"version": version, "notes": ["گزارش جدید"]}]},
                   self.sign, self.content)
@@ -44,7 +44,7 @@ class AdupTests(unittest.TestCase):
             payload = self.make_zip(size)
             pkg = self.pack(payload)
             out = self.dir / "out.zip"
-            h = adup.unpack(pkg, out, self.content, self.pub, product="security-reports")
+            h = adup.unpack(pkg, out, self.content, self.pub, product="rokhdad")
             self.assertEqual(out.read_bytes(), payload.read_bytes())
             self.assertEqual(h["version"], "1.0.9")
             self.assertEqual(h["releases"][0]["notes"][0], "گزارش جدید")
@@ -86,12 +86,12 @@ class AdupTests(unittest.TestCase):
 
     def test_index(self):
         payload = self.make_zip(10)
-        self.pack(payload, "Security-Reports-1.0.9.adup", "1.0.9")
-        self.pack(payload, "Security-Reports-1.0.10.adup", "1.0.10")
+        self.pack(payload, "Rokhdad-1.0.9.adup", "1.0.9")
+        self.pack(payload, "Rokhdad-1.0.10.adup", "1.0.10")
         (self.dir / "junk.adup").write_bytes(b"junk")
         idx = adup.write_index(self.dir, self.content, self.pub)
         self.assertEqual([v["version"] for v in idx["versions"]], ["1.0.10", "1.0.9"])
-        self.assertEqual(json.loads((self.dir / "index.json").read_text(encoding="utf-8"))["product"], "security-reports")
+        self.assertEqual(json.loads((self.dir / "index.json").read_text(encoding="utf-8"))["product"], "rokhdad")
 
     def test_command_line(self):
         payload = self.make_zip(10)
@@ -101,8 +101,8 @@ class AdupTests(unittest.TestCase):
         os.environ.update(env)
         try:
             out = self.dir / "c.adup"
-            self.assertEqual(adup.main(["pack", "--payload", str(payload), "--out", str(out), "--product", "security-reports",
-                                        "--name", "Security Reports", "--version", "1.2.3"]), 0)
+            self.assertEqual(adup.main(["pack", "--payload", str(payload), "--out", str(out), "--product", "rokhdad",
+                                        "--name", "Rokhdad", "--version", "1.2.3"]), 0)
             self.assertEqual(adup.main(["inspect", str(out)]), 0)
             self.assertEqual(adup.main(["unpack", str(out), "--out", str(self.dir / "c.zip")]), 0)
             os.environ["ADUP_CONTENT_KEY"] = adup.new_keys()["content_key"]

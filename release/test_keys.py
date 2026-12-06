@@ -39,15 +39,15 @@ class KeyStoreTests(unittest.TestCase):
 
     def test_product_file_is_kept(self):
         out = self.dir / "update-keys.json"
-        first, state = keys.product_keys(self.store, "security-reports", out)
+        first, state = keys.product_keys(self.store, "rokhdad", out)
         self.assertEqual(state, "created")
-        second, state = keys.product_keys(self.store, "security-reports", out)
+        second, state = keys.product_keys(self.store, "rokhdad", out)
         self.assertEqual(state, "kept")
         self.assertEqual(first["content_key"], second["content_key"])
         other = self.dir / "other.adkeys"
         keys.create_store(other, PASS)
         with self.assertRaises(keys.KeyError_):
-            keys.product_keys(other, "security-reports", out)
+            keys.product_keys(other, "rokhdad", out)
 
     def test_old_file_gets_licence_keys(self):
         """update-keys.json of 2.1 (without licence keys): the keys are added, the content key stays."""
@@ -62,14 +62,14 @@ class KeyStoreTests(unittest.TestCase):
 
     def test_signed_package_matches_product_file(self):
         out = self.dir / "update-keys.json"
-        product, _ = keys.product_keys(self.store, "security-reports", out)
+        product, _ = keys.product_keys(self.store, "rokhdad", out)
         signing = keys.unlock(self.store, PASS)["update"]
         payload = self.dir / "p.zip"
         with zipfile.ZipFile(payload, "w") as z:
             z.writestr("version.txt", "1.0.0")
         pkg = self.dir / "p.adup"
         content = base64.b64decode(product["content_key"])
-        adup.pack(payload, pkg, {"product": "security-reports", "version": "1.0.0"}, signing, content)
+        adup.pack(payload, pkg, {"product": "rokhdad", "version": "1.0.0"}, signing, content)
         h = adup.read_header(pkg, content, base64.b64decode(product["public_key"]))
         self.assertEqual(h["version"], "1.0.0")
 

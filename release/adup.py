@@ -13,9 +13,9 @@ so a changed or fake package is refused. See docs/UPDATES-AND-LICENSES.md, part 
 
 Commands (messages are English, like all terminal scripts):
     adup.py keygen                      new keys, printed as JSON (keep them secret!)
-    adup.py pack    --payload update.zip --product security-reports --name "Security Reports"
+    adup.py pack    --payload update.zip --product rokhdad --name "Rokhdad"
                     --version 1.0.9 [--releases notes.json] [--requirements requirements.txt]
-                    [--released-at 2026-11-18T12:00:00Z] --out Security-Reports-1.0.9.adup
+                    [--released-at 2026-11-18T12:00:00Z] --out Rokhdad-1.0.9.adup
     adup.py inspect FILE                shows the header after checking signature and content
     adup.py unpack  FILE --out update.zip
     adup.py index   FOLDER              writes FOLDER/index.json (list of all .adup files)
@@ -285,8 +285,8 @@ def main(argv=None):
     k = sub.add_parser("pack", help="make a .adup file")
     k.add_argument("--payload", required=True)
     k.add_argument("--out", required=True)
-    k.add_argument("--product", required=True, help="short id, for example security-reports")
-    k.add_argument("--name", required=True, help="product name, for example \"Security Reports\"")
+    k.add_argument("--product", required=True, help="short id, for example rokhdad")
+    k.add_argument("--name", required=True, help="product name, for example \"Rokhdad\"")
     k.add_argument("--version", required=True)
     k.add_argument("--released-at", default="")
     k.add_argument("--releases", default="", help="JSON file with the release notes")

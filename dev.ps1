@@ -73,8 +73,8 @@ $Config = [pscustomobject]@{
     publish_branch    = ""         # branch the servers install from (for example "main")
     release_mode      = ""         # "" = automatic | "branch" | "tag" | "none"
     # Update packages (.adup) of licensed products, see docs/UPDATES-AND-LICENSES.md
-    product           = ""         # product id, for example "security-reports" (empty = not a licensed product)
-    product_name      = ""         # for example "Security Reports"
+    product           = ""         # product id, for example "rokhdad" (empty = not a licensed product)
+    product_name      = ""         # for example "Rokhdad"
     # Extra menu items: [{ "title": "...", "script": "path\\to\\script.ps1", "args": "...", "command": "name" }]
     tools             = @()
     secret_patterns   = @(".env", "*/.env", "*.sqlite3", "*.pfx", "*.key", "*.pem")

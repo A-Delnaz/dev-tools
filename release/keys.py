@@ -9,7 +9,7 @@ Their public keys are stored unlocked, so a product key file can be made without
 
 Commands (messages are English, like all terminal scripts):
     keys.py init    --store E:\\keys\\a-delnaz.adkeys        new store (asks a new passphrase twice)
-    keys.py product --store ... --product security-reports --out update-keys.json
+    keys.py product --store ... --product rokhdad --out update-keys.json
                     writes the key file of a product: public update key + a new content key
                     (an existing file is kept: its content key must never change)
     keys.py secret  --store ... --name update            prints a private key (asks the passphrase)

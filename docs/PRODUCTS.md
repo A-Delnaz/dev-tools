@@ -5,7 +5,7 @@ If a project is not in this list, ask the user before adding licences or the upd
 
 | Repository | Kind | Licence | Product id | Modules | Release repository | Port |
 |---|---|---|---|---|---|---|
-| Security-Reports | Software (Django, Windows server) | **Yes** | `security-reports` | none yet (one licence = whole program) | Security-Reports-Releases | 8002 |
+| Rokhdad | Software (Django, Windows server) | **Yes** | `rokhdad` | none yet (one licence = whole program) | Rokhdad-Releases | 8002 |
 | Network-Status | Software (Django, Ubuntu server) | **Yes** | `network-status` | none yet | Network-Status-Releases (not created yet) | 8000 |
 | Domainator | Software (.NET, Windows server) | **Yes, modular** | `domainator` | `ca` (certificates), `dns`, `gpo` (Group Policy), `aduc` (Users & Computers). Later: `wsus` and other Microsoft services. Devices (vCenter, TrueNAS, Windows servers, CAs: certificate targets) belong to `ca`. Events, jobs and settings are shared: each entry belongs to the base or to one module and is shown, run or allowed only when that module is active. | Domainator-Releases | 5069 |
 | Shadow-GameNet | Management app of the user's own game-net | No (user's own; may change later) | — | — | — | 8001 |

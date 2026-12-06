@@ -5,7 +5,7 @@
 هر ساعت فایل‌های آپدیت جدید (`.adup`) همه‌ی محصولات را از گیت‌هاب می‌گیرد و در پوشه‌ی اشتراکی می‌گذارد:
 
 ```
-\\fileserver\Updates\Security-Reports\Security-Reports-1.1.0.adup
+\\fileserver\Updates\Rokhdad\Rokhdad-1.1.0.adup
 \\fileserver\Updates\Network-Status\...
 ```
 
