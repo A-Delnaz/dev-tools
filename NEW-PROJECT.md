@@ -49,3 +49,16 @@ updates (.adup packages, release repositories, mirror) and licences (.adlic file
 installation code, modules, trial), the file formats, and the status of each part.
 Until a part is marked done there, keep the project's current update method.
 A new licensed product also gets a line in mirror/products.json (its public releases repository).
+
+## 7. Licensing a program = License-Manager (the owner's rule)
+
+Whenever the owner talks about licensing a program (in any project or chat), he means his own tool
+**License-Manager** (repository A-Delnaz/License-Manager), unless he explicitly says otherwise:
+
+- Keys, the product entry, licences and renewals are made in License-Manager — never with dev.cmd, never by hand,
+  never with another licensing library or service.
+- To add licensing to a product: in License-Manager open the product and press "بسته اتصال" (connection kit);
+  the zip's `LICENSE-INTEGRATION.md` is the specification to follow exactly. If the owner has not given the kit yet, ask for it.
+- License-Manager finds products by `update-keys.json` in the repository root (field `product`). Never change the
+  `product` id of a product that already has licences: issued licences contain it and stop opening. If a rename is
+  truly needed, tell the owner first that every customer needs a new licence.
