@@ -50,6 +50,11 @@ installation code, modules, trial), the file formats, and the status of each par
 Until a part is marked done there, keep the project's current update method.
 A new licensed product also gets a line in mirror/products.json (its public releases repository).
 
+Every licensed product must be obfuscated or compiled before release (decision 16 in
+docs/UPDATES-AND-LICENSES.md): Nuitka for Python, Obfuscar for .NET (rename only private members and
+the licensing namespace, keep the public API and the Razor/Data/model namespaces, turn on string
+hiding). This is hardening only — the real enforcement is always the server-side licence check.
+
 ## 7. Licensing a program = License-Manager (the owner's rule)
 
 Whenever the owner talks about licensing a program (in any project or chat), he means his own tool
