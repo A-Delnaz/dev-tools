@@ -1,5 +1,5 @@
 # =================================================================
-#  dev.ps1 v2.4.0 - one developer tool for every project
+#  dev.ps1 v2.4.1 - one developer tool for every project
 #
 #  Started by dev.cmd in the project folder. This file is NOT copied
 #  into projects: it lives in github.com/A-Delnaz/dev-tools and dev.cmd
@@ -23,7 +23,7 @@ param(
     [string]$Command = ""
 )
 
-$ToolVersion = "2.4.0"
+$ToolVersion = "2.4.1"
 $ErrorActionPreference = "Continue"
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $OutputEncoding = [System.Text.Encoding]::UTF8
@@ -919,13 +919,29 @@ function Start-DotnetSite([int]$Port) {
 # ---------------------------------------------------------------
 
 # The GitHub sign-in that git already uses on this PC. It is only kept in memory and never shown.
+# The question goes to git from a small file (it holds no secret): Windows PowerShell 5.1 puts a byte
+# order mark in front of piped text when the window is UTF-8 (chcp 65001), and git then refuses it.
 function Get-GitHubToken {
-    $OutputEncoding = [System.Text.Encoding]::ASCII      # no byte order mark in front of the text
+    $question = "protocol=https`nhost=github.com`n"
+    $url = [string](Invoke-Git remote get-url origin | Select-Object -First 1)
+    if ($url -match '^https://([^/@:]+)(?::([^/@]+))?@github\.com/') {
+        if ($Matches[2]) { return [uri]::UnescapeDataString($Matches[2]) }
+        $question += "username=$([uri]::UnescapeDataString($Matches[1]))`n"
+    }
+    $file = Join-Path $LocalDir "git-question.txt"
+    Write-Utf8File $file "$question`n"
     $old = $env:GCM_INTERACTIVE
     $env:GCM_INTERACTIVE = "never"                       # no sign-in window
-    try { $lines = "protocol=https`nhost=github.com`n`n" | & git.exe -C $Root credential fill 2>$null }
-    finally { $env:GCM_INTERACTIVE = $old }
-    foreach ($l in @($lines)) { if ("$l" -match '^password=(.+)$') { return $Matches[1].Trim() } }
+    Push-Location -LiteralPath $LocalDir
+    try { $lines = @(& cmd.exe /d /c "git.exe credential fill 2>&1 < git-question.txt") }
+    finally {
+        Pop-Location
+        $env:GCM_INTERACTIVE = $old
+        Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+    }
+    foreach ($l in $lines) { if ("$l" -match '^password=(.+)$') { return $Matches[1].Trim() } }
+    $why = @($lines | Where-Object { "$_" -match '^(fatal|error|warning):' }) | Select-Object -First 1
+    if ($why) { throw "The GitHub sign-in of this PC was not found ($why)" }
     return $null
 }
 
