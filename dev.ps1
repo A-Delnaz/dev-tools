@@ -1,5 +1,5 @@
 # =================================================================
-#  dev.ps1 v2.3.0 - one developer tool for every project
+#  dev.ps1 v2.4.0 - one developer tool for every project
 #
 #  Started by dev.cmd in the project folder. This file is NOT copied
 #  into projects: it lives in github.com/A-Delnaz/dev-tools and dev.cmd
@@ -23,7 +23,7 @@ param(
     [string]$Command = ""
 )
 
-$ToolVersion = "2.3.0"
+$ToolVersion = "2.4.0"
 $ErrorActionPreference = "Continue"
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $OutputEncoding = [System.Text.Encoding]::UTF8
@@ -72,6 +72,7 @@ $Config = [pscustomobject]@{
     work_branch       = ""         # branch Claude writes to (for example "dev")
     publish_branch    = ""         # branch the servers install from (for example "main")
     release_mode      = ""         # "" = automatic | "branch" | "tag" | "none"
+    publish_check     = ""         # branch mode: this GitHub check (job name) must pass first, for example "tests"
     # Update packages (.adup) of licensed products, see docs/UPDATES-AND-LICENSES.md
     product           = ""         # product id, for example "rokhdad" (empty = not a licensed product)
     product_name      = ""         # for example "Rokhdad"
@@ -917,6 +918,64 @@ function Start-DotnetSite([int]$Port) {
 #    tag mode:    publish the version in VERSION as tag v<version>
 # ---------------------------------------------------------------
 
+# The GitHub sign-in that git already uses on this PC. It is only kept in memory and never shown.
+function Get-GitHubToken {
+    $OutputEncoding = [System.Text.Encoding]::ASCII      # no byte order mark in front of the text
+    $old = $env:GCM_INTERACTIVE
+    $env:GCM_INTERACTIVE = "never"                       # no sign-in window
+    try { $lines = "protocol=https`nhost=github.com`n`n" | & git.exe -C $Root credential fill 2>$null }
+    finally { $env:GCM_INTERACTIVE = $old }
+    foreach ($l in @($lines)) { if ("$l" -match '^password=(.+)$') { return $Matches[1].Trim() } }
+    return $null
+}
+
+# Newest result of the check $Name for one commit: passed | failed | running | none
+function Get-CheckState([string]$Repo, [string]$Sha, [string]$Name, [string]$Token) {
+    $headers = @{ Authorization = "Bearer $Token"; Accept = "application/vnd.github+json"; "User-Agent" = "dev-tools" }
+    $url = "https://api.github.com/repos/$Repo/commits/$Sha/check-runs?per_page=100&check_name=$([uri]::EscapeDataString($Name))"
+    $answer = Invoke-RestMethod -Uri $url -Headers $headers -UseBasicParsing -TimeoutSec 20 -ErrorAction Stop
+    $run = @($answer.check_runs) | Where-Object { $_ } | Sort-Object { [long]$_.id } | Select-Object -Last 1
+    if (-not $run) { return "none" }
+    if ($run.status -ne "completed") { return "running" }
+    if ($run.conclusion -eq "success") { return "passed" }
+    return "failed"
+}
+
+# Branch mode: may this commit be published? Failed tests: no. Result unknown: the user decides (default no).
+function Test-PublishCheck([string]$Sha, [int]$PollSeconds = 15, [int]$MaxMinutes = 15) {
+    $name = [string]$Config.publish_check
+    if (-not $name) { return $true }
+    Write-Step "Checking the automatic tests on GitHub"
+    $problem = ""
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $repo = Get-GitHubRepo
+        if (-not $repo) { throw "The GitHub address of this project was not found." }
+        $token = Get-GitHubToken
+        if (-not $token) { throw "The GitHub sign-in of this PC was not found." }
+        $start = Get-Date
+        $told = $false
+        while ($true) {
+            $state = Get-CheckState $repo $Sha $name $token
+            if ($state -eq "passed") { Write-Ok "All tests passed."; return $true }
+            if ($state -eq "failed") {
+                Write-Bad "The tests FAILED for this version. Nothing was published."
+                Write-Bad "Tell Claude: the tests failed on GitHub."
+                return $false
+            }
+            $waited = ((Get-Date) - $start).TotalMinutes
+            if ($state -eq "none" -and $waited -ge 1) { $problem = "GitHub has no test result for this version."; break }
+            if ($waited -ge $MaxMinutes) { $problem = "The tests are still not finished."; break }
+            if (-not $told) { Write-Info "The tests are still running. Waiting (Ctrl+C = cancel)..."; $told = $true }
+            Start-Sleep -Seconds $PollSeconds
+        }
+    } catch {
+        $problem = "The test result could not be read: $($_.Exception.Message)"
+    }
+    Write-Warn $problem
+    return (Read-YesNo "Publish WITHOUT a test result?" $false)
+}
+
 function Publish-Branch {
     $work = [string]$Config.work_branch
     $pub  = [string]$Config.publish_branch
@@ -940,8 +999,11 @@ function Publish-Branch {
     if ($fromOk -and $script:GitExit -eq 0) { Write-Step "Version $($from.Trim()) -> $($to.Trim())" }
     Write-Step "Changes that will be published:"
     $ahead | ForEach-Object { Write-Info "   $_" }
+    $sha = "$(Invoke-Git rev-parse "origin/$work" | Select-Object -First 1)".Trim()
+    if ($script:GitExit -ne 0) { throw "The newest version of '$work' was not found." }
+    if (-not (Test-PublishCheck $sha)) { Write-Warn "Not published."; return }
     if (-not (Read-YesNo "Publish these?" $false)) { Write-Warn "Cancelled."; return }
-    Invoke-Step "git push" { git push -q origin "origin/$($work):refs/heads/$pub" }
+    Invoke-Step "git push" { git push -q origin "$($sha):refs/heads/$pub" }
     Write-Ok "Published to '$pub'. Now use the update button of the site on the server."
 }
 
