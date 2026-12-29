@@ -1,0 +1,26 @@
+name: win-check
+on: { push: { branches: ["claude/**"] } }
+permissions: { contents: read }
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: How Windows PowerShell 5.1 sends the question to git
+        shell: cmd
+        run: |
+          chcp 65001 >nul
+          mkdir "%RUNNER_TEMP%\t t" & cd /d "%RUNNER_TEMP%\t t"
+          git init -q .
+          git config --local credential.helper ""
+          git config --local --add credential.helper "!f() { test \"$1\" = get && echo username=u && echo password=FAKE; }; f"
+          > a.ps1 echo $PSVersionTable.PSVersion.ToString(); $Root=(Get-Location).Path
+          >> a.ps1 echo try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+          >> a.ps1 echo "InputEncoding: $([Console]::InputEncoding.WebName) preamble $([Console]::InputEncoding.GetPreamble().Length)"
+          >> a.ps1 echo function A { $OutputEncoding = [System.Text.Encoding]::ASCII; "protocol=https`nhost=github.com`n`n" ^| ^& git.exe -C $Root credential fill 2^>^&1 ^| ForEach-Object { "OLD: $_" } }
+          >> a.ps1 echo A
+          >> a.ps1 echo [IO.File]::WriteAllText("$Root\q.txt", "protocol=https`nhost=github.com`n`n")
+          >> a.ps1 echo ^& cmd.exe /d /c 'git.exe credential fill 2^>^&1 ^< q.txt' ^| ForEach-Object { "NEW: $_" }
+          type a.ps1
+          set "GIT_TERMINAL_PROMPT=0"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File a.ps1
